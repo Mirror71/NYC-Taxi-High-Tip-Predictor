@@ -1,0 +1,14 @@
+# Remedial Big Data project — pinned dependencies.
+# Install into a Python 3.11/3.12/3.13 venv:  pip install -r requirements.txt
+pyspark==3.5.*
+# setuptools provides the `distutils` shim PySpark's pandas bridge needs on
+# Python 3.12+ (stdlib distutils was removed). Required for toPandas()/Arrow.
+setuptools>=69
+streamlit
+plotly
+pandas
+pyarrow
+scikit-learn
+joblib
+numpy
+requests

@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.VectorAssembler","timestamp":1784862948948,"sparkVersion":"3.5.9","uid":"VectorAssembler_d2e0e0d1d15d","paramMap":{"outputCol":"features","handleInvalid":"skip","inputCols":["day_of_week_ohe","pickup_borough_ohe","RatecodeID_ohe","num_scaled"]},"defaultParamMap":{"outputCol":"VectorAssembler_d2e0e0d1d15d__output","handleInvalid":"error"}}

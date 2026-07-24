@@ -1,0 +1,50 @@
+{
+  "rows_in": 9384487,
+  "rows_out": 7207629,
+  "pct_dropped": 23.2,
+  "high_tip_count": 5446335,
+  "low_tip_count": 1761294,
+  "high_tip_rate": 0.7556,
+  "avg_fare": 18.69,
+  "avg_tip_pct": 25.18,
+  "date_min": "2023-01-01",
+  "date_max": "2023-03-31",
+  "cleaning_log": [
+    {
+      "rule": "drop nulls in required cols",
+      "dropped": 236179
+    },
+    {
+      "rule": "keep payment_type == 1 (card only)",
+      "dropped": 1737411
+    },
+    {
+      "rule": "trip_distance in [0.1, 100]",
+      "dropped": 67842
+    },
+    {
+      "rule": "fare_amount in [2.50, 500]",
+      "dropped": 173
+    },
+    {
+      "rule": "passenger_count in [1, 6]",
+      "dropped": 122494
+    },
+    {
+      "rule": "pickup < dropoff",
+      "dropped": 139
+    },
+    {
+      "rule": "trip duration in [1, 180] min",
+      "dropped": 12385
+    },
+    {
+      "rule": "pickup date in [2023-01-01, 2023-04-01)",
+      "dropped": 89
+    },
+    {
+      "rule": "drop exact duplicates",
+      "dropped": 0
+    }
+  ]
+}

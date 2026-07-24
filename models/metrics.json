@@ -1,0 +1,55 @@
+{
+  "chosen_model": "GBTClassifier",
+  "train_rows": 1601398,
+  "test_rows": 400131,
+  "total_clean_rows": 7207629,
+  "rows_used_for_training": 2001529,
+  "features": {
+    "categorical": [
+      "day_of_week",
+      "pickup_borough",
+      "RatecodeID"
+    ],
+    "numeric": [
+      "pickup_hour",
+      "passenger_count",
+      "trip_distance",
+      "trip_duration_min",
+      "avg_speed_mph",
+      "fare_amount",
+      "fare_per_mile",
+      "is_weekend",
+      "is_rush_hour"
+    ]
+  },
+  "models": {
+    "LogisticRegression": {
+      "roc_auc": 0.5934,
+      "pr_auc": 0.8065,
+      "accuracy": 0.7607,
+      "f1": 0.6647,
+      "weighted_precision": 0.7768,
+      "weighted_recall": 0.7607,
+      "confusion_matrix": {
+        "tp": 301754,
+        "fp": 95216,
+        "tn": 2618,
+        "fn": 543
+      }
+    },
+    "GBTClassifier": {
+      "roc_auc": 0.607,
+      "pr_auc": 0.8149,
+      "accuracy": 0.7611,
+      "f1": 0.6638,
+      "weighted_precision": 0.8101,
+      "weighted_recall": 0.7611,
+      "confusion_matrix": {
+        "tp": 302213,
+        "fp": 95489,
+        "tn": 2345,
+        "fn": 84
+      }
+    }
+  }
+}

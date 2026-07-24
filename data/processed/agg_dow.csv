@@ -1,0 +1,8 @@
+day_of_week,dow_num,trips,high_tip_rate,avg_fare
+Monday,1,863750,0.7584,19.66
+Tuesday,2,1027435,0.7601,18.35
+Wednesday,3,1104987,0.7609,18.44
+Thursday,4,1161005,0.7574,18.67
+Friday,5,1125469,0.7541,18.5
+Saturday,6,1025563,0.7509,17.64
+Sunday,7,899420,0.7463,19.92
