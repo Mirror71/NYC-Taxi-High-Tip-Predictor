@@ -23,6 +23,7 @@ derby.log
 # OS noise
 .DS_Store
 Thumbs.db
+~$*          # Word/Office lock files
 
 # --- Explicitly KEEP the small committed artifacts (negate the patterns) ---
 !data/processed/agg_hourly.csv
