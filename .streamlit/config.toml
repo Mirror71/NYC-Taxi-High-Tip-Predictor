@@ -1,0 +1,8 @@
+# Global Streamlit theme for a clean, professional look.
+[theme]
+base = "light"
+primaryColor = "#E8A200"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F8"
+textColor = "#1A1D23"
+font = "sans serif"

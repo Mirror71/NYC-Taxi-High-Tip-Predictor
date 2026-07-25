@@ -23,6 +23,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
+from app import theme  # noqa: E402
 
 BOROUGHS = ["Manhattan", "Queens", "Brooklyn", "Bronx", "Staten Island", "EWR"]
 DOW = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -162,20 +163,22 @@ def _predict_sklearn(backend: dict, feats: dict) -> tuple[int, float]:
 def _gauge(prob: float) -> go.Figure:
     """Build a Plotly gauge showing the high-tip probability (%)."""
     pct = prob * 100
-    color = "#2ca02c" if prob >= 0.5 else "#d62728"
+    color = theme.GREEN if prob >= 0.5 else theme.SLATE
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=pct,
-        number={"suffix": " %", "font": {"size": 40}},
-        title={"text": "P(high tip)"},
+        number={"suffix": " %", "font": {"size": 40, "color": theme.NAVY}},
+        title={"text": "Probability of a high tip", "font": {"size": 14, "color": theme.MUTED}},
         gauge={
-            "axis": {"range": [0, 100]},
+            "axis": {"range": [0, 100], "tickcolor": theme.MUTED},
             "bar": {"color": color},
+            "bgcolor": "white",
+            "borderwidth": 0,
             "steps": [
-                {"range": [0, 50], "color": "#f7dfe0"},
-                {"range": [50, 100], "color": "#dff0df"},
+                {"range": [0, 50], "color": "#F1F3F6"},
+                {"range": [50, 100], "color": theme.AMBER_SOFT},
             ],
-            "threshold": {"line": {"color": "black", "width": 3}, "value": 50},
+            "threshold": {"line": {"color": theme.NAVY, "width": 3}, "value": 50},
         },
     ))
     fig.update_layout(height=280, margin=dict(l=20, r=20, t=50, b=10))
@@ -184,25 +187,25 @@ def _gauge(prob: float) -> go.Figure:
 
 def render() -> None:
     """Render the Prediction tab."""
-    st.header("🔮 Predict: will this trip get a high tip?")
+    theme.section("Predict a Trip's Tip",
+                  "Will this trip receive a high tip (≥ 20% of the fare)?")
     st.caption(config.WATERMARK)
     st.markdown(
-        "A **high tip** means the tip is at least **20% of the fare**. "
         "Every input below is known *before* the passenger decides the tip, so "
         "this prediction is realistic, not leaky."
     )
 
     backend = load_backend()
     if backend["backend"] == "spark":
-        st.success("Backend: **Spark MLlib PipelineModel** ✅", icon="⚡")
+        st.success("Model backend: Spark MLlib PipelineModel", icon=None)
     elif backend["backend"] == "sklearn":
-        st.info("Spark unavailable — using the **scikit-learn fallback** model.", icon="ℹ️")
+        st.info("Spark unavailable — using the scikit-learn fallback model.", icon=None)
     else:
         st.error(f"No model available. Run Stage 2 first. ({backend.get('error','')})")
         return
 
     # Preset buttons (populate the form via session_state).
-    st.write("**Load an example trip:**")
+    st.markdown("**Load an example trip**")
     cols = st.columns(len(PRESETS))
     for col, (name, preset) in zip(cols, PRESETS.items()):
         if col.button(name, use_container_width=True):
@@ -240,12 +243,18 @@ def render() -> None:
         with left:
             st.plotly_chart(_gauge(prob), use_container_width=True)
         with right:
-            st.metric("Estimated fare", f"${feats['_est_fare']:.2f}")
-            st.metric("Avg speed", f"{feats['avg_speed_mph']:.1f} mph")
             if pred == 1:
-                st.success(f"### 💰 HIGH TIP likely\n\nModel confidence: **{prob*100:.1f}%**")
+                st.markdown(
+                    f"<div class='result hi'><div class='big'>High tip likely</div>"
+                    f"Model confidence: {prob*100:.1f}%</div>", unsafe_allow_html=True)
             else:
-                st.warning(f"### 🪙 Standard / low tip likely\n\nP(high tip): **{prob*100:.1f}%**")
+                st.markdown(
+                    f"<div class='result lo'><div class='big'>Standard / low tip likely</div>"
+                    f"P(high tip): {prob*100:.1f}%</div>", unsafe_allow_html=True)
+            st.write("")
+            m1, m2 = st.columns(2)
+            m1.metric("Estimated fare", f"${feats['_est_fare']:.2f}")
+            m2.metric("Avg speed", f"{feats['avg_speed_mph']:.1f} mph")
         # natural-language interpretation
         drivers = []
         if feats["is_rush_hour"]:

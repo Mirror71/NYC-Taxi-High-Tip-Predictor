@@ -20,25 +20,24 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
-from app import dashboard, predict  # noqa: E402
+from app import dashboard, predict, theme  # noqa: E402
 
 
 def render_sidebar() -> str:
     """Render the sidebar (pinned watermark + summary metrics) and return page."""
     with st.sidebar:
         # --- WATERMARK pinned at the very top (graded requirement) ---
-        st.markdown(
-            f"<div style='padding:10px;border-radius:8px;background:#F2B701;"
-            f"color:#111;font-weight:700;text-align:center;font-size:0.9rem'>"
-            f"{config.WATERMARK}</div>",
-            unsafe_allow_html=True,
-        )
+        theme.watermark_bar(config.WATERMARK)
         st.write("")
-        st.title("🚕 NYC Taxi High-Tip")
-        page = st.radio("Navigate", ["Dashboard", "Prediction", "Model & Data"])
+        st.markdown(f"<div style='font-size:1.15rem;font-weight:700;color:{theme.NAVY}'>"
+                    f"NYC Taxi &mdash; High-Tip Predictor</div>", unsafe_allow_html=True)
+        st.caption("PySpark &middot; Spark MLlib &middot; Streamlit")
+        st.write("")
+        page = st.radio("Navigate", ["Dashboard", "Prediction", "Model & Data"],
+                        label_visibility="collapsed")
 
         st.divider()
-        st.subheader("Dataset summary")
+        st.markdown("**Dataset summary**")
         summary = dashboard.load_summary()
         if summary:
             st.metric("Rows in (raw)", f"{summary.get('rows_in', 0):,}")
@@ -56,7 +55,8 @@ def render_sidebar() -> str:
 
 def main() -> None:
     """Configure the page and dispatch to the selected view."""
-    st.set_page_config(page_title="NYC Taxi High-Tip", page_icon="🚕", layout="wide")
+    st.set_page_config(page_title="NYC Taxi High-Tip", layout="wide")
+    theme.inject_css()
     page = render_sidebar()
 
     if page == "Dashboard":

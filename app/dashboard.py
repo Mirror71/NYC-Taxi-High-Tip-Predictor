@@ -21,13 +21,14 @@ from plotly.subplots import make_subplots
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
+from app import theme  # noqa: E402
 
-# One coherent colour system used across every chart.
-GOLD = "#F2B701"      # NYC taxi yellow — primary series
-BLUE = "#3B6FB6"      # secondary series / rates
-GREEN = "#2CA02C"
-RED = "#D62728"
-SEQ = "YlOrRd"        # sequential scale for "colored by revenue/volume"
+# One coherent colour system (defined once in app/theme.py).
+GOLD = theme.AMBER    # primary series (NYC taxi accent)
+BLUE = theme.SLATE    # secondary series / rates
+GREEN = theme.GREEN
+RED = theme.RED
+SEQ = theme.SEQ       # sequential scale for "coloured by revenue/volume"
 
 
 def _read_csv(path: Path) -> pd.DataFrame | None:
@@ -49,14 +50,8 @@ def load_summary() -> dict:
 
 
 def _style(fig: go.Figure, height: int = 340) -> go.Figure:
-    """Apply consistent layout styling to a Plotly figure."""
-    fig.update_layout(
-        height=height,
-        margin=dict(l=10, r=10, t=40, b=10),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        hovermode="x unified",
-    )
-    return fig
+    """Apply the shared clean Plotly styling."""
+    return theme.style_fig(fig, height)
 
 
 # ---------------------------------------------------------------------------
@@ -64,7 +59,8 @@ def _style(fig: go.Figure, height: int = 340) -> go.Figure:
 # ---------------------------------------------------------------------------
 def render_dashboard() -> None:
     """Render the KPI row + six Plotly charts from precomputed aggregates."""
-    st.header("📊 NYC Yellow Taxi — High-Tip Dashboard")
+    theme.section("NYC Yellow Taxi — High-Tip Dashboard",
+                  "Insights from the cleaned trip data (precomputed aggregates).")
     st.caption(config.WATERMARK)
 
     summary = load_summary()
@@ -103,8 +99,8 @@ def render_dashboard() -> None:
             fig.update_layout(title="Trips by hour, with high-tip rate")
             st.plotly_chart(_style(fig), use_container_width=True)
             peak = int(hourly.loc[hourly["trips"].idxmax(), "pickup_hour"])
-            st.caption(f"💡 Volume peaks around **{peak}:00**; the high-tip rate (blue) "
-                       f"moves independently of raw volume.")
+            theme.insight(f"Volume peaks around <b>{peak}:00</b>; the high-tip rate (blue) "
+                          f"moves independently of raw volume.")
 
     with c2:
         daily = _read_csv(config.AGG_DAILY_CSV)
@@ -114,7 +110,7 @@ def render_dashboard() -> None:
             fig.update_traces(line=dict(color=GOLD, width=2))
             fig.update_layout(title="Daily trip volume", xaxis_title="Date", yaxis_title="Trips")
             st.plotly_chart(_style(fig), use_container_width=True)
-            st.caption("💡 Daily volume shows the weekly rhythm — regular weekend/weekday swings.")
+            theme.insight("Daily volume shows the weekly rhythm — regular weekend/weekday swings.")
 
     # --- Row 2: zones/boroughs + day of week ---
     c3, c4 = st.columns(2)
@@ -129,8 +125,8 @@ def render_dashboard() -> None:
                               xaxis_title="Trips", yaxis_title="")
             st.plotly_chart(_style(fig, 420), use_container_width=True)
             top = zones.iloc[-1]
-            st.caption(f"💡 Busiest pickup zone: **{top['pickup_zone']}** "
-                       f"(${top['revenue']:,.0f} revenue).")
+            theme.insight(f"Busiest pickup zone: <b>{top['pickup_zone']}</b> "
+                          f"(${top['revenue']:,.0f} revenue).")
         else:
             boro = _read_csv(config.AGG_BOROUGH_CSV)
             if boro is not None:
@@ -139,7 +135,7 @@ def render_dashboard() -> None:
                              color="revenue", color_continuous_scale=SEQ)
                 fig.update_layout(title="Pickup boroughs by volume", yaxis_title="")
                 st.plotly_chart(_style(fig, 420), use_container_width=True)
-                st.caption("💡 Trip volume is concentrated in the busiest boroughs.")
+                theme.insight("Trip volume is concentrated in the busiest boroughs.")
 
     with c4:
         dow = _read_csv(config.AGG_DOW_CSV)
@@ -151,7 +147,7 @@ def render_dashboard() -> None:
                               coloraxis_showscale=False)
             st.plotly_chart(_style(fig, 420), use_container_width=True)
             best = dow.loc[dow["high_tip_rate"].idxmax(), "day_of_week"]
-            st.caption(f"💡 **{best}** sees the highest share of generous tips.")
+            theme.insight(f"<b>{best}</b> sees the highest share of generous tips.")
 
     # --- Row 3: distance histogram + passenger ---
     c5, c6 = st.columns(2)
@@ -164,7 +160,7 @@ def render_dashboard() -> None:
             fig.update_layout(title="Trip distance distribution (miles)",
                               xaxis_title="Distance bin (mi)", yaxis_title="Trips")
             st.plotly_chart(_style(fig), use_container_width=True)
-            st.caption("💡 Most trips are short (a few miles); a long tail of long-haul airport runs.")
+            theme.insight("Most trips are short (a few miles); a long tail of long-haul airport runs.")
     with c6:
         pax = _read_csv(config.AGG_PASSENGER_CSV)
         if pax is not None:
@@ -178,7 +174,7 @@ def render_dashboard() -> None:
             fig.update_yaxes(title_text="Trips", secondary_y=False)
             fig.update_yaxes(title_text="High-tip %", secondary_y=True)
             st.plotly_chart(_style(fig), use_container_width=True)
-            st.caption("💡 Solo riders dominate volume; group size nudges the tip rate slightly.")
+            theme.insight("Solo riders dominate volume; group size nudges the tip rate slightly.")
 
     st.divider()
     st.caption(config.WATERMARK)
@@ -199,15 +195,14 @@ def load_metrics() -> dict:
 
 def render_model_data() -> None:
     """Render the Model & Data tab: metrics, confusion matrix, importance, ETL notes."""
-    st.header("🧠 Model & Data")
+    theme.section("Model & Data", "Model comparison, evaluation and the ETL rules.")
     st.caption(config.WATERMARK)
 
     metrics = load_metrics()
     if not metrics:
         st.warning("No metrics yet. Run `python scripts/02_train_mllib.py` first.")
     else:
-        st.subheader(f"Chosen model: **{metrics.get('chosen_model','?')}** "
-                     f"(by ROC-AUC)")
+        st.markdown(f"**Chosen model: {metrics.get('chosen_model','?')}** (by ROC-AUC)")
         c = st.columns(3)
         c[0].metric("Clean rows", f"{metrics.get('total_clean_rows', 0):,}")
         c[1].metric("Train rows", f"{metrics.get('train_rows', 0):,}")
@@ -222,8 +217,8 @@ def render_model_data() -> None:
                 "Precision": m["weighted_precision"], "Recall": m["weighted_recall"],
             })
         st.dataframe(pd.DataFrame(rows).set_index("Model"), use_container_width=True)
-        st.caption("💡 Both models compared on the same 20% hold-out; the higher-AUC "
-                   "model is saved and served by the Prediction tab.")
+        theme.insight("Both models compared on the same 20% hold-out; the higher-AUC "
+                      "model is saved and served by the Prediction tab.")
 
         # confusion matrix of chosen model
         cm_col, fi_col = st.columns(2)
@@ -250,7 +245,7 @@ def render_model_data() -> None:
                 st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-    st.subheader("🧹 ETL cleaning rules (PySpark)")
+    st.subheader("ETL cleaning rules (PySpark)")
     st.markdown(
         """
 The raw data is cleaned with domain-aware rules — **each rule logs the number of
